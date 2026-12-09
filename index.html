@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SONIC: ADVENTURE OF PROBABILITY</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--b:#1e5fe0;--y:#ffd21f;--g:#2fb84a;--d:#0b1f55}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Press Start 2P',monospace;background:linear-gradient(#2b7bff,#8fd8ff 62%,#2fb84a 62%,#1c8a36);color:#fff;overflow:hidden;font-size:12px;line-height:1.6;user-select:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px;overflow:auto}
+.screen.on{display:flex}
+h1{color:var(--y);text-shadow:3px 3px 0 var(--d),-1px -1px 0 var(--d);font-size:clamp(16px,5vw,34px);text-align:center;line-height:1.35}
+h2{color:var(--y);font-size:14px;margin:8px 0}
+.btn{font-family:inherit;font-size:clamp(10px,2.8vw,13px);background:var(--y);color:var(--d);border:0;border-bottom:5px solid #c79a00;border-radius:12px;padding:14px 18px;margin:6px;cursor:pointer;min-width:240px}
+.btn:active{transform:translateY(3px);border-bottom-width:2px}
+.btn.sm{min-width:0;padding:10px 14px;font-size:10px}
+.card{background:rgba(11,31,85,.95);border:3px solid var(--y);border-radius:16px;padding:16px;max-width:760px;width:100%;max-height:84vh;overflow:auto}
+.rd{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.5}
+.rd h3{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--y);margin:14px 0 6px}
+.rd p{margin:4px 0}.rd .ex{background:rgba(255,255,255,.1);border-left:4px solid var(--g);padding:6px 10px;margin-top:6px;border-radius:6px}
+#mc{width:220px;height:190px;max-width:50vw}
+#game{justify-content:flex-start;padding:6px;gap:4px;background:var(--d)}
+#hud{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;font-size:10px;width:100%}
+.mini{font-family:inherit;background:var(--y);border:0;border-radius:8px;padding:8px 10px;font-size:12px;cursor:pointer}
+.bars{width:min(100%,800px);display:flex;gap:8px;align-items:center;font-size:8px}
+.bar{flex:1;height:12px;background:#06113a;border:2px solid #fff;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--y);transition:width .3s}
+#sbw{display:none;flex:1;align-items:center;gap:6px}#sbw .bar i{background:#e63946}
+#c{width:min(100%,calc((100vh - 130px)*2));height:auto;aspect-ratio:2/1;border-radius:12px;border:3px solid #fff;background:#000;touch-action:none}
+.ov{position:fixed;inset:0;background:rgba(0,10,40,.78);display:none;align-items:center;justify-content:center;padding:10px;z-index:20}
+.ov.on{display:flex}.ov .card{text-align:center}
+#qo{display:grid;gap:8px;margin-top:10px}
+.opt{font-family:inherit;font-size:16px;text-align:left;padding:12px;border-radius:10px;border:3px solid #fff;background:var(--b);color:#fff;cursor:pointer}
+.opt.ok{background:#1c9a3a;border-color:#b6ffc6}.opt.no{background:#c62828;border-color:#ffb3b3}
+#qt{font-size:17px;text-align:left;margin-top:8px}#qh{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--y)}
+#qf{text-align:left;margin-top:10px}.g{color:#7dff9a}.r{color:#ff8a8a}
+#pad{display:none;position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));justify-content:space-between;padding:0 16px;pointer-events:none;z-index:15}
+#pad>div{display:flex;gap:12px;pointer-events:auto}
+.pb{width:78px;height:78px;border-radius:50%;border:4px solid #fff;background:rgba(30,95,224,.88);color:#fff;font-size:28px;touch-action:none}
+.pb:active{background:var(--y);color:var(--d)}
+@media (hover:none),(max-width:820px){#pad{display:flex}}
+.cf{position:fixed;top:-30px;animation:fall 3s linear infinite;font-size:22px;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.win h1{animation:bounce .8s infinite alternate}.lose h1{animation:shake .4s 4;color:#ff7b7b}
+@keyframes bounce{to{transform:translateY(-10px)}}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.win h1,.lose h1,.cf{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="menu" class="screen on">
+  <h1>SONIC:<br>ADVENTURE<br>OF PROBABILITY</h1>
+  <canvas id="mc" width="220" height="190"></canvas>
+  <button class="btn" onclick="startGame()">▶ MULAI PETUALANGAN</button>
+  <button class="btn" onclick="show('help')">PETUNJUK</button>
+  <button class="btn" onclick="show('materi')">MATERI</button>
+  <button class="btn" onclick="show('about')">TENTANG GAME</button>
+  <button class="btn sm" id="mm" onclick="togMusic()">🔊 MUSIK: ON</button>
+</div>
+
+<div id="help" class="screen"><div class="card rd">
+  <h2>PETUNJUK</h2>
+  <p><b>Tujuan:</b> bantu Sonic berlari, kumpulkan ring, dan jawab 5 soal peluang di setiap level. Ada 4 level; Sonic punya 3 nyawa.</p>
+  <p><b>Komputer:</b> ➡ bergerak, ⬅ mundur, <b>Spasi</b> melompat, <b>P</b> jeda.</p>
+  <p><b>HP:</b> pakai tombol virtual ◀ ▶ dan ⤒ (lompat) di layar.</p>
+  <p><b>Gerbang “?”:</b> Sonic berhenti di gerbang dan muncul soal pilihan ganda A–D. Jawab dulu, lalu gerbang terbuka.</p>
+  <p><b>Robot musuh:</b> lompati bagian atasnya untuk mengalahkannya. Jika tersentuh dari samping, nyawa berkurang.</p>
+  <p><b>Skor:</b> jawaban benar +100, ring +10, robot +50. Nilai akhir = jawaban benar dari 20 soal × 5.</p>
+  <button class="btn" onclick="show('menu')">KEMBALI</button>
+</div></div>
+
+<div id="about" class="screen"><div class="card rd">
+  <h2>TENTANG GAME</h2>
+  <p><b>SONIC: ADVENTURE OF PROBABILITY</b> adalah media belajar Matematika Wajib kelas XII (materi Peluang).</p>
+  <p>Game dibuat dengan HTML, CSS, dan JavaScript tanpa aset eksternal. Karakter digambar dengan kode, dan efek suara dibuat dengan Web Audio. Font Press Start 2P (SIL OFL) dimuat dari Google Fonts.</p>
+  <p>Tema Sonic the Hedgehog adalah milik SEGA. Game ini adalah karya penggemar untuk pendidikan nonkomersial.</p>
+  <button class="btn" onclick="show('menu')">KEMBALI</button>
+</div></div>
+
+<div id="materi" class="screen"><div class="card rd">
+  <h2>MATERI PELUANG</h2><div id="mb"></div>
+  <button class="btn" onclick="startGame()">▶ MULAI BERMAIN</button>
+  <button class="btn" onclick="show('menu')">KEMBALI</button>
+</div></div>
+
+<div id="game" class="screen">
+  <div id="hud">
+    <span id="hl"></span><span id="hr"></span><span id="hs"></span><span id="hn"></span>
+    <button class="mini" id="bp" onclick="togPause()" aria-label="Jeda">⏸</button>
+    <button class="mini" id="bm" onclick="togMusic()" aria-label="Musik">🔊</button>
+  </div>
+  <div class="bars"><span>PROGRES</span><div class="bar"><i id="pb"></i></div>
+    <div id="sbw"><span id="sl"></span><div class="bar"><i id="sb"></i></div></div></div>
+  <canvas id="c" width="800" height="400"></canvas>
+  <div id="pad"><div><button class="pb" data-k="L">◀</button><button class="pb" data-k="R">▶</button></div><div><button class="pb" data-k="J">⤒</button></div></div>
+
+  <div id="intro" class="ov"><div class="card rd"><h1 id="it" style="font-size:16px"></h1><p id="ip" style="margin:12px 0"></p><button class="btn" id="ib">MULAI LEVEL</button></div></div>
+  <div id="pz" class="ov"><div class="card rd"><h1 style="font-size:18px">JEDA</h1><button class="btn" onclick="togPause()">▶ LANJUTKAN</button><button class="btn" onclick="quit()">KE MENU</button></div></div>
+  <div id="qm" class="ov"><div class="card rd">
+    <div id="qh"></div><p id="qt"></p><div id="qo"></div><div id="qf"></div>
+    <button class="btn" id="qn" style="display:none">LANJUT ▶</button></div></div>
+  <div id="lc" class="ov"><div class="card rd"><h1 style="font-size:16px">LEVEL SELESAI!</h1><p id="lp" style="margin:12px 0"></p><button class="btn" id="lb">LANJUT</button></div></div>
+</div>
+
+<div id="res" class="screen"><div class="card rd" style="text-align:center">
+  <h1 id="rt"></h1><div id="rs" style="margin:14px 0"></div>
+  <button class="btn" onclick="startGame()">↻ MAIN KEMBALI</button>
+  <button class="btn" onclick="show('menu')">MENU UTAMA</button>
+</div></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');if(id==='menu'||id==='materi'){running=false}}
+
+/* ---------- DATA MATERI ---------- */
+const MATERI=[
+['A. Pengertian Peluang','Peluang adalah kemungkinan terjadinya suatu kejadian dalam sebuah percobaan.','Sebuah koin dilempar sekali. Berapa peluang muncul Angka?','Hasil yang mungkin ada 2 (Angka, Gambar), yang diharapkan 1. Jadi peluangnya 1/2.'],
+['B. Ruang Sampel','Ruang sampel (S) adalah himpunan semua hasil yang mungkin terjadi.','Tentukan ruang sampel pelemparan satu dadu.','S = {1, 2, 3, 4, 5, 6}, sehingga n(S) = 6.'],
+['C. Titik Sampel','Titik sampel adalah setiap anggota ruang sampel.','Dua koin dilempar. Sebutkan titik sampelnya.','S = {AA, AG, GA, GG}. Titik sampelnya AA, AG, GA, dan GG; n(S) = 4.'],
+['D. Rumus Peluang','<b>P(A) = n(A) / n(S)</b><br>P(A) = peluang kejadian A<br>n(A) = banyaknya kejadian yang diharapkan<br>n(S) = banyaknya seluruh kemungkinan','Berapa peluang terambil kartu As dari 52 kartu remi?','n(A) = 4 dan n(S) = 52, jadi P(A) = 4/52 = 1/13.'],
+['E. Peluang Komplemen','<b>P(Aᶜ) = 1 − P(A)</b>','Peluang hujan 0,3. Berapa peluang tidak hujan?','P(tidak hujan) = 1 − 0,3 = 0,7.'],
+['F. Kejadian Majemuk','Saling lepas: <b>P(A∪B) = P(A) + P(B)</b><br>Saling bebas: <b>P(A∩B) = P(A) × P(B)</b>','Satu dadu dilempar. Peluang muncul angka 1 atau 6?','Kejadian saling lepas: 1/6 + 1/6 = 2/6 = 1/3.'],
+['G. Frekuensi Harapan','<b>Fh = P(A) × banyak percobaan</b>','Dadu dilempar 60 kali. Berapa harapan muncul angka 6?','Fh = 1/6 × 60 = 10 kali.']
+];
+$('mb').innerHTML=MATERI.map(m=>`<h3>${m[0]}</h3><p>${m[1]}</p><div class="ex"><b>Contoh:</b> ${m[2]}<br><b>Pembahasan:</b> ${m[3]}</div>`).join('');
+
+/* ---------- DATA LEVEL & SOAL: [soal, [opsi], indeksBenar, pembahasan] ---------- */
+const LV=[
+{n:'LEVEL 1 – GREEN HILL ZONE',tp:'Konsep dasar peluang dan ruang sampel',rule:'Lewati rintangan dan jawab 5 soal. Tiap jawaban benar memberi +20 ring.',rw:20,rb:1,rs:.8,sky:['#4aa8ff','#c8efff'],mt:'#5fae7a',tr:'#1f8a3b',gr:'#2fb84a',gd:'#8a5a2b',
+q:[
+['Sebuah koin dilempar dua kali. Berapa banyak anggota ruang sampelnya?',['2','3','4','6'],2,'Tiap lemparan punya 2 hasil, jadi n(S) = 2 × 2 = 4, yaitu AA, AG, GA, GG.'],
+['Sebuah dadu dilempar satu kali. Berapa peluang muncul bilangan prima?',['1/3','1/2','2/3','5/6'],1,'Bilangan prima pada dadu: 2, 3, 5, jadi n(A) = 3 dan n(S) = 6. P = 3/6 = 1/2.'],
+['Dua dadu dilempar bersamaan. Berapa n(S)?',['12','24','36','48'],2,'Tiap dadu punya 6 hasil, jadi n(S) = 6 × 6 = 36.'],
+['Satu kartu diambil dari satu set kartu remi (52 kartu). Berapa peluang terambil kartu As?',['1/52','1/26','1/13','4/13'],2,'Ada 4 kartu As, jadi P = 4/52 = 1/13.'],
+['Kotak berisi 3 bola merah, 5 biru, dan 2 hijau. Satu bola diambil acak. Berapa peluang terambil bola biru?',['1/5','3/10','2/5','1/2'],3,'n(A) = 5 dan n(S) = 3 + 5 + 2 = 10, jadi P = 5/10 = 1/2.']]},
+{n:'LEVEL 2 – CASINO NIGHT ZONE',tp:'Peluang kejadian (dadu, koin, kartu remi)',rule:'Jawab 5 soal. Tiap jawaban benar membuka jalan menuju checkpoint (+10 ring).',rw:10,rb:1,rs:1,night:1,sky:['#150a3d','#6a2fa0'],mt:'#3a2a7a',tr:'#5b2a8a',gr:'#c2185b',gd:'#3b1a5a',
+q:[
+['Tiga koin dilempar bersamaan. Berapa peluang muncul tepat dua Gambar?',['1/8','1/4','3/8','1/2'],2,'n(S) = 8. Kejadian: GGA, GAG, AGG, jadi n(A) = 3 dan P = 3/8.'],
+['Dua dadu dilempar bersamaan. Berapa peluang jumlah mata dadu 8?',['1/9','5/36','1/6','7/36'],1,'Pasangan: (2,6), (3,5), (4,4), (5,3), (6,2), jadi n(A) = 5 dan P = 5/36.'],
+['Satu kartu diambil dari 52 kartu remi. Berapa peluang terambil kartu Hati?',['1/13','1/4','1/2','3/4'],1,'Ada 13 kartu Hati, jadi P = 13/52 = 1/4.'],
+['Dua dadu dilempar bersamaan. Berapa peluang kedua mata dadu sama?',['1/12','1/9','1/6','5/36'],2,'Pasangan kembar: (1,1) sampai (6,6), jadi n(A) = 6 dan P = 6/36 = 1/6.'],
+['Satu kartu diambil dari 52 kartu remi. Berapa peluang terambil kartu bergambar (J, Q, K)?',['1/13','3/13','4/13','1/4'],1,'Ada 3 × 4 = 12 kartu bergambar, jadi P = 12/52 = 3/13.']]},
+{n:'LEVEL 3 – CHEMICAL PLANT ZONE',tp:'Peluang komplemen dan kejadian majemuk',rule:'Hadapi robot musuh dan jawab 5 soal. Tiap jawaban benar mengisi energi Sonic.',rw:10,rb:2,rs:1.4,sp:['ENERGI SONIC',0],sky:['#6b5b95','#e6d27a'],mt:'#7d6aa8',tr:'#4a7a3a',gr:'#9c27b0',gd:'#4a3a2a',
+q:[
+['Peluang hari ini hujan adalah 0,35. Berapa peluang tidak hujan?',['0,25','0,35','0,55','0,65'],3,'P(tidak hujan) = 1 − 0,35 = 0,65.'],
+['Satu dadu dilempar. Berapa peluang muncul angka 2 atau 5?',['1/6','1/4','1/3','1/2'],2,'Kejadian saling lepas: 1/6 + 1/6 = 2/6 = 1/3.'],
+['Sebuah koin dan sebuah dadu dilempar bersamaan. Berapa peluang muncul Gambar dan angka 6?',['1/12','1/8','1/6','2/3'],0,'Kejadian saling bebas: 1/2 × 1/6 = 1/12.'],
+['Satu kartu diambil dari 52 kartu remi. Berapa peluang terambil As atau King?',['1/13','2/13','3/13','4/13'],1,'Saling lepas: 4/52 + 4/52 = 8/52 = 2/13.'],
+['Tiga koin dilempar bersamaan. Berapa peluang muncul sedikitnya satu Gambar?',['1/8','1/2','3/4','7/8'],3,'Komplemen dari tidak ada Gambar (AAA): 1 − 1/8 = 7/8.']]},
+{n:'LEVEL 4 – FINAL BOSS',tp:'Frekuensi harapan dan soal cerita peluang',rule:'Hadapi Dr. Eggman! Tiap jawaban benar mengurangi energi bos.',rw:10,rb:1,rs:1.2,sp:['ENERGI EGGMAN',1],sky:['#4a0d0d','#e8742a'],mt:'#7a2a1a',tr:'#5a2a1a',gr:'#e65100',gd:'#3a1a0a',
+q:[
+['Sebuah dadu dilempar 120 kali. Berapa frekuensi harapan muncul angka 6?',['10','20','30','40'],1,'Fh = 1/6 × 120 = 20 kali.'],
+['Peluang sebuah bibit tumbuh adalah 0,8. Dari 250 bibit, berapa bibit yang diharapkan tumbuh?',['150','180','200','220'],2,'Fh = 0,8 × 250 = 200 bibit.'],
+['Dua koin dilempar 80 kali. Berapa frekuensi harapan muncul dua Gambar?',['10','20','40','60'],1,'P(GG) = 1/4, jadi Fh = 1/4 × 80 = 20 kali.'],
+['Peluang sebuah produk cacat adalah 0,02. Dari 1.500 produk, berapa yang diharapkan cacat?',['20','30','45','60'],1,'Fh = 0,02 × 1.500 = 30 produk.'],
+['Dua dadu dilempar 180 kali. Berapa frekuensi harapan jumlah mata dadu 9?',['10','20','30','40'],1,'Jumlah 9: (3,6), (4,5), (5,4), (6,3), jadi P = 4/36 = 1/9. Fh = 1/9 × 180 = 20 kali.']]}
+];
+
+/* ---------- AUDIO ---------- */
+let AC,mus=true,mt;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,ty,v,w){const a=ac();if(!a)return;w=w||0;try{const o=a.createOscillator(),g=a.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.setValueAtTime(v||.07,a.currentTime+w);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+w+d);o.connect(g);g.connect(a.destination);o.start(a.currentTime+w);o.stop(a.currentTime+w+d)}catch(e){}}
+const sfx={ring(){if(!mus)return;tone(988,.08,'square',.06);tone(1319,.25,'square',.06,.07)},ok(){if(!mus)return;[523,659,784,1047].forEach((f,i)=>tone(f,.15,'square',.06,i*.09))},no(){if(!mus)return;tone(200,.3,'sawtooth',.07);tone(150,.3,'sawtooth',.07,.15)},jump(){if(mus)tone(420,.12,'square',.04)},hit(){if(mus)tone(120,.3,'sawtooth',.09)}};
+const NOTES=[523,659,784,659,880,784,659,523,587,698,880,698,784,659,587,494];
+function musicStart(){clearInterval(mt);let i=0;mt=setInterval(()=>{if(mus&&!paused)tone(NOTES[i%NOTES.length],.18,'triangle',.035);i++},210)}
+function togMusic(){mus=!mus;ac();$('mm').textContent='🔊 MUSIK: '+(mus?'ON':'OFF');$('bm').textContent=mus?'🔊':'🔇'}
+
+/* ---------- GAMBAR SONIC ---------- */
+function drawSonic(c,x,y,f,t,spd,air){
+  c.save();c.translate(x,y);c.scale(f*.8,.8);
+  if(air){c.translate(0,-18);c.rotate(t*.5);c.fillStyle='#1e5fe0';c.beginPath();c.arc(0,0,17,0,7);c.fill();c.strokeStyle='#0b3aa8';c.lineWidth=3;c.beginPath();c.arc(0,0,11,0,4);c.stroke();c.restore();return}
+  const s=spd>.5?Math.sin(t*.6):0;
+  c.fillStyle='#d62828';c.fillRect(-12+s*7,-9,14,9);c.fillRect(0-s*7,-9,14,9);
+  c.fillStyle='#1e5fe0';c.fillRect(-6+s*5,-17,6,9);c.fillRect(2-s*5,-17,6,9);
+  c.beginPath();c.ellipse(0,-27,13,14,0,0,7);c.fill();
+  c.beginPath();c.moveTo(-8,-36);c.lineTo(-30,-32+s*2);c.lineTo(-10,-26);c.moveTo(-8,-28);c.lineTo(-32,-20+s*2);c.lineTo(-8,-18);c.fill();
+  c.beginPath();c.arc(2,-40,15,0,7);c.fill();
+  c.beginPath();c.moveTo(-8,-48);c.lineTo(-6,-62);c.lineTo(4,-52);c.moveTo(2,-52);c.lineTo(8,-64);c.lineTo(12,-50);c.fill();
+  c.fillStyle='#f6c99b';c.beginPath();c.ellipse(10,-35,8,6,0,0,7);c.fill();c.beginPath();c.ellipse(5,-25,7,9,0,0,7);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.ellipse(8,-44,5,6,0,0,7);c.fill();
+  c.fillStyle='#111';c.beginPath();c.arc(10,-44,2.2,0,7);c.fill();c.beginPath();c.arc(17,-38,2.2,0,7);c.fill();
+  c.fillStyle='#fff';c.fillRect(11,-12,9,5);
+  c.restore();
+}
+
+/* ---------- STATE ---------- */
+const cv=$('c'),cx=cv.getContext('2d'),W=800,H=400,GY=335;
+const K={L:0,R:0,J:0};
+let L,lv=0,qs=[],qi=0,cur=null,gates=[],goal=0,rings=[],robots=[],S={},cam=0,t=0,tm=0;
+let paused=true,running=false,lives=3,tRing=0,score=0,tR=0,tW=0,lR=0,last=0;
+
+function updHud(){
+  $('hl').textContent='♥'.repeat(Math.max(0,lives))+'♡'.repeat(Math.max(0,3-lives));
+  $('hr').textContent='💍 '+tRing;$('hs').textContent='SKOR '+score;$('hn').textContent=L?L.n.split('–')[0]:'';
+  if(L&&L.sp){$('sbw').style.display='flex';$('sl').textContent=L.sp[0];$('sb').style.width=(L.sp[1]?(5-lR)*20:lR*20)+'%'}else $('sbw').style.display='none';
+}
+function startGame(){lives=3;score=0;tRing=0;tR=0;tW=0;startLevel(0)}
+function startLevel(i){
+  lv=i;L=LV[i];lR=0;
+  qs=shuf(L.q).map(x=>({q:x[0],o:shuf(x[1].map((s,k)=>({t:s,c:k===x[2]}))),e:x[3]}));
+  gates=[0,1,2,3,4].map(k=>({x:520+k*440,done:false,ok:false}));goal=gates[4].x+420;
+  rings=[];for(let x=200;x<goal;x+=90)rings.push({x,y:GY-30-(Math.sin(x/90)>.3?60:0),got:false});
+  robots=[];for(let k=0;k<5;k++){const a=k?gates[k-1].x:100,b=gates[k].x;for(let j=0;j<L.rb;j++){const hx=a+(b-a)*(j+1)/(L.rb+1);robots.push({hx,x:hx,dir:1,rng:70,sp:L.rs,alive:true})}}
+  S={x:60,y:GY,vx:0,vy:0,f:1,on:true,inv:0};cam=0;paused=true;running=true;
+  ['qm','lc','pz'].forEach(i=>$(i).classList.remove('on'));
+  show('game');running=true;updHud();$('pb').style.width='0';
+  $('it').textContent=L.n;$('ip').innerHTML='<b>Materi:</b> '+L.tp+'<br><br>'+L.rule;$('intro').classList.add('on');
+  $('ib').onclick=()=>{ac();$('intro').classList.remove('on');paused=false;musicStart()};
+}
+function openQ(i){
+  paused=true;qi=i;cur=qs[i];
+  $('qh').textContent=L.n.split('–')[0]+'• SOAL '+(i+1)+'/5';$('qt').textContent=cur.q;$('qf').innerHTML='';$('qn').style.display='none';
+  const o=$('qo');o.innerHTML='';
+  cur.o.forEach((x,k)=>{const b=document.createElement('button');b.className='opt';b.innerHTML='<b>'+'ABCD'[k]+'.</b> '+x.t;b.onclick=()=>ans(k,b);o.appendChild(b)});
+  $('qm').classList.add('on');
+}
+function ans(k,b){
+  if(cur.done)return;cur.done=1;const ok=cur.o[k].c,ci=cur.o.findIndex(x=>x.c);
+  [...$('qo').children].forEach((e,j)=>{e.disabled=true;if(j===ci)e.classList.add('ok')});
+  if(!ok)b.classList.add('no');
+  gates[qi].ok=ok;
+  if(ok){tR++;lR++;tRing+=L.rw;score+=100;sfx.ok()}else{tW++;sfx.no()}
+  $('qf').innerHTML=(ok?'<h3 class="g">✔ BENAR! +'+L.rw+' ring</h3>':'<h3 class="r">✘ SALAH!</h3>')+'<p><b>Jawaban:</b> '+'ABCD'[ci]+'. '+cur.o[ci].t+'</p><p><b>Pembahasan:</b> '+cur.e+'</p>';
+  updHud();$('qn').style.display='inline-block';
+  $('qn').onclick=()=>{$('qm').classList.remove('on');gates[qi].done=true;paused=false};
+}
+function hit(){
+  lives--;S.inv=100;S.vy=-7;S.vx=-S.f*6;sfx.hit();updHud();
+  if(lives<=0)endGame(false);
+}
+function levelDone(){
+  paused=true;const last=lv===3;
+  $('lp').innerHTML='Benar: <b>'+lR+'/5</b><br>Ring: <b>'+tRing+'</b> • Skor: <b>'+score+'</b>'+(last?'<br><br>Dr. Eggman kalah! 🎉':'');
+  $('lb').textContent=last?'LIHAT HASIL':'LEVEL BERIKUTNYA ▶';
+  $('lb').onclick=()=>{$('lc').classList.remove('on');last?endGame(true):startLevel(lv+1)};
+  $('lc').classList.add('on');
+}
+function endGame(win){
+  running=false;paused=true;clearInterval(mt);
+  const nilai=Math.round(tR/20*100);
+  const pred=nilai>=80?'Hebat! Kamu menguasai peluang.':nilai>=60?'Bagus! Latih lagi agar lebih mantap.':'Ayo pelajari materinya lagi.';
+  $('rt').textContent=win?'MENANG!':'GAME OVER';
+  $('rs').innerHTML='✔ Benar: <b>'+tR+'</b><br>✘ Salah: <b>'+tW+'</b><br>💍 Ring: <b>'+tRing+'</b><br>🏆 Skor: <b>'+score+'</b><br>NILAI AKHIR: <b style="color:#ffd21f;font-size:22px">'+nilai+'</b><br>'+pred;
+  document.querySelectorAll('.cf').forEach(e=>e.remove());
+  const r=$('res');r.classList.remove('win','lose');void r.offsetWidth;r.classList.add(win?'win':'lose');
+  if(win)for(let i=0;i<24;i++){const s=document.createElement('span');s.className='cf';s.textContent=i%2?'⭐':'💍';s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*3+'s';r.appendChild(s)}
+  show('res');
+}
+function togPause(){
+  if(!running||document.querySelector('#intro.on,#qm.on,#lc.on'))return;
+  const p=$('pz');if(p.classList.contains('on')){p.classList.remove('on');paused=false}else{p.classList.add('on');paused=true}
+}
+function quit(){running=false;paused=true;clearInterval(mt);$('pz').classList.remove('on');show('menu')}
+
+/* ---------- INPUT ---------- */
+const KM={ArrowLeft:'L',ArrowRight:'R',' ':'J',ArrowUp:'J',a:'L',d:'R',w:'J'};
+addEventListener('keydown',e=>{if(e.key==='p'||e.key==='P'||e.key==='Escape'){togPause();return}const k=KM[e.key];if(k&&running){K[k]=1;e.preventDefault()}});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)K[k]=0});
+document.querySelectorAll('.pb').forEach(b=>{const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1});
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,e=>{e.preventDefault();K[k]=0}));
+  b.addEventListener('contextmenu',e=>e.preventDefault())});
+
+/* ---------- UPDATE ---------- */
+function update(dt){
+  t+=dt;const s=S;
+  if(K.R){s.vx=Math.min(s.vx+.6*dt,5.5);s.f=1}else if(K.L){s.vx=Math.max(s.vx-.6*dt,-4);s.f=-1}else s.vx*=Math.pow(.8,dt);
+  if(K.J&&s.on){s.vy=-12.5;s.on=false;sfx.jump()}
+  s.vy+=.62*dt;s.y+=s.vy*dt;if(s.y>=GY){s.y=GY;s.vy=0;s.on=true}
+  s.x=Math.max(20,s.x+s.vx*dt);if(s.inv>0)s.inv-=dt;
+  cam=Math.max(0,Math.min(goal+150-W,s.x-250));
+  const g=gates.find(q=>!q.done);
+  if(g&&s.x>=g.x-70){s.x=g.x-70;s.vx=0;openQ(gates.indexOf(g));return}
+  for(const r of rings)if(!r.got&&Math.abs(r.x-s.x)<26&&Math.abs(r.y-(s.y-26))<34){r.got=true;tRing++;score+=10;sfx.ring();updHud()}
+  for(const r of robots){if(!r.alive)continue;
+    r.x+=r.dir*r.sp*dt;if(Math.abs(r.x-r.hx)>r.rng)r.dir*=-1;
+    if(Math.abs(r.x-s.x)<26&&s.y>GY-30){
+      if(s.vy>0&&s.y<GY-8){r.alive=false;s.vy=-9;score+=50;sfx.ring();updHud()}
+      else if(s.inv<=0){hit();return}}}
+  $('pb').style.width=Math.min(100,s.x/goal*100)+'%';
+  if(s.x>=goal)levelDone();
+}
+
+/* ---------- DRAW ---------- */
+const px=(v,sp,w)=>(((v-cam*sp)%w)+w)%w;
+function drawRobot(c,x,y,d){c.save();c.translate(x,y);c.scale(d,1);
+  c.fillStyle='#e63946';c.beginPath();c.ellipse(0,-15,17,13,0,0,7);c.fill();
+  c.fillStyle='#111';c.beginPath();c.arc(-2,-7,8,0,7);c.fill();c.fillStyle='#aaa';c.beginPath();c.arc(-2,-7,3,0,7);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.arc(8,-19,5,0,7);c.fill();c.fillStyle='#000';c.beginPath();c.arc(10,-19,2,0,7);c.fill();
+  c.fillStyle='#ffd21f';c.fillRect(-4,-30,3,6);c.restore()}
+function drawEgg(c,x,y){
+  c.fillStyle='#c9ccd4';c.beginPath();c.ellipse(x,y+22,42,22,0,0,7);c.fill();
+  c.fillStyle='#e63946';c.beginPath();c.ellipse(x,y,27,22,0,0,7);c.fill();
+  c.fillStyle='#f6c99b';c.beginPath();c.arc(x,y-8,13,0,7);c.fill();
+  c.fillStyle='#222';c.fillRect(x-11,y-14,22,5);
+  c.fillStyle='#8a4b12';c.beginPath();c.ellipse(x,y+2,15,6,0,0,7);c.fill()}
+
+function draw(){
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,L.sky[0]);g.addColorStop(1,L.sky[1]);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  if(L.night){cx.fillStyle='#fff';for(let i=0;i<40;i++)cx.fillRect(px(i*97,.05,W),(i*53)%190,2,2)}
+  cx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<4;i++){const x=px(i*260,.1,W+200)-100;cx.beginPath();cx.ellipse(x,60+(i%2)*40,40,14,0,0,7);cx.ellipse(x+25,52+(i%2)*40,28,16,0,0,7);cx.fill()}
+  const k=Math.floor(cam*.2/320);cx.fillStyle=L.mt;
+  for(let i=-1;i<4;i++){const bx=i*320-(cam*.2%320),h=((k+i)%2+2)%2?190:140;cx.beginPath();cx.moveTo(bx,GY);cx.lineTo(bx+170,GY-h);cx.lineTo(bx+340,GY);cx.fill()}
+  for(let i=-1;i<6;i++){const x=i*200-(cam*.5%200);cx.fillStyle='#6b4a2a';cx.fillRect(x,GY-70,10,70);cx.fillStyle=L.tr;cx.beginPath();cx.arc(x+5,GY-82,30,0,7);cx.fill()}
+  cx.fillStyle=L.gd;cx.fillRect(0,GY,W,H-GY);cx.fillStyle='rgba(0,0,0,.14)';
+  for(let x=-(cam%60);x<W;x+=60)cx.fillRect(x,GY+10,30,H);
+  cx.fillStyle=L.gr;cx.fillRect(0,GY,W,10);
+  cx.save();cx.translate(-Math.round(cam),0);
+  cx.textAlign='center';cx.font='bold 18px sans-serif';
+  for(const r of rings){if(r.got)continue;const sc=Math.abs(Math.cos(t/12+r.x));cx.strokeStyle='#ffd21f';cx.lineWidth=4;cx.beginPath();cx.ellipse(r.x,r.y,9*Math.max(.2,sc),10,0,0,7);cx.stroke()}
+  for(const q of gates){
+    if(!q.done){for(let i=0;i<6;i++){cx.fillStyle=i%2?'#111':'#ffd21f';cx.fillRect(q.x,GY-90+i*15,16,15)}
+      cx.fillStyle='#fff';cx.beginPath();cx.arc(q.x+8,GY-112+Math.sin(t/10)*4,15,0,7);cx.fill();cx.fillStyle='#0b1f55';cx.fillText('?',q.x+8,GY-106+Math.sin(t/10)*4)}
+    else{cx.fillStyle='#ddd';cx.fillRect(q.x+6,GY-70,4,70);cx.fillStyle=q.ok?'#1e5fe0':'#888';cx.beginPath();cx.arc(q.x+8,GY-74,9,0,7);cx.fill()}}
+  for(const r of robots)if(r.alive)drawRobot(cx,r.x,GY,r.dir);
+  if(lv===3){if(lR>=5){cx.font='40px serif';cx.fillText('💥',goal+40,GY-60)}else drawEgg(cx,goal+40,GY-90+Math.sin(t/15)*6)}
+  else{cx.fillStyle='#ddd';cx.fillRect(goal-3,GY-90,6,90);cx.save();cx.translate(goal,GY-96);cx.scale(Math.cos(t/14),1);cx.fillStyle='#ffd21f';cx.beginPath();cx.ellipse(0,0,24,16,0,0,7);cx.fill();cx.fillStyle='#e63946';cx.font='bold 12px sans-serif';cx.fillText('GOAL',0,4);cx.restore()}
+  if(!(S.inv>0&&Math.floor(t/4)%2))drawSonic(cx,S.x,S.y,S.f,t,Math.abs(S.vx),!S.on);
+  cx.restore();
+}
+
+/* ---------- LOOP & MENU ---------- */
+const mx=$('mc').getContext('2d');
+function loop(now){
+  const dt=Math.min(2.5,(now-last)/16.67||1);last=now;
+  if($('menu').classList.contains('on')){tm+=dt;mx.clearRect(0,0,220,190);mx.save();mx.translate(95,175);mx.scale(2.6,2.6);drawSonic(mx,0,0,1,tm,3,false);mx.restore();
+    mx.strokeStyle='#ffd21f';mx.lineWidth=5;for(let i=0;i<3;i++){mx.beginPath();mx.ellipse(170,50+i*45+Math.sin(tm/10+i)*6,11*Math.abs(Math.cos(tm/12+i)),12,0,0,7);mx.stroke()}}
+  else if(running&&L){if(!paused)update(dt);draw()}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
